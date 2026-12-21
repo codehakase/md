@@ -339,8 +339,8 @@ func (tr *terminalRenderer) renderListItem(w io.Writer, source []byte, n *ast.Li
 		var marker string
 		if list, ok := n.Parent().(*ast.List); ok {
 			if list.IsOrdered() {
-				// Calculate the item number by counting previous siblings
-				itemNum := 1
+				// Count from this list's own starting number, including nested lists.
+				itemNum := list.Start
 				for sibling := n.PreviousSibling(); sibling != nil; sibling = sibling.PreviousSibling() {
 					itemNum++
 				}
@@ -478,4 +478,3 @@ func (tr *terminalRenderer) renderTaskCheckBox(w io.Writer, source []byte, node 
 	}
 	return nil
 }
-
