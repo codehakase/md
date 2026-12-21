@@ -211,23 +211,12 @@ func (tr *terminalRenderer) renderText(w io.Writer, source []byte, n *ast.Text, 
 			return nil
 		}
 
-		segment := n.Segment
-		value := segment.Value(source)
-
-		if n.IsRaw() {
-			fmt.Fprint(w, string(value))
-		} else {
-			lines := strings.Split(string(value), "\n")
-			for i, line := range lines {
-				if i > 0 {
-					if n.HardLineBreak() || (i == len(lines)-1 && n.SoftLineBreak()) {
-						fmt.Fprint(w, "\n")
-					} else {
-						fmt.Fprint(w, " ")
-					}
-				}
-				fmt.Fprint(w, line)
-			}
+		fmt.Fprint(w, string(n.Segment.Value(source)))
+		// Goldmark records the break after the text, outside its segment.
+		if n.HardLineBreak() {
+			fmt.Fprint(w, "\n")
+		} else if n.SoftLineBreak() {
+			fmt.Fprint(w, " ")
 		}
 	}
 	return nil
@@ -478,4 +467,3 @@ func (tr *terminalRenderer) renderTaskCheckBox(w io.Writer, source []byte, node 
 	}
 	return nil
 }
-
